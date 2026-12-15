@@ -182,17 +182,17 @@ router.get('/github/callback', async (req, res) => {
   }
 });
 
-async function upsertGitHubAdmin({ githubId, name }) {
+async function upsertGitHubAdmin({ githubId, login, name }) {
   const [rows] = await pool.query('SELECT id, name, email FROM users WHERE github_id = ?', [githubId]);
 
   if (rows.length > 0) {
-    await pool.query("UPDATE users SET role = 'admin' WHERE id = ?", [rows[0].id]);
+    await pool.query("UPDATE users SET role = 'admin', github_login = ? WHERE id = ?", [login, rows[0].id]);
     return { ...rows[0], role: 'admin' };
   }
 
   const [result] = await pool.query(
-    'INSERT INTO users (name, email, password_hash, role, github_id) VALUES (?, NULL, NULL, ?, ?)',
-    [name, 'admin', githubId]
+    'INSERT INTO users (name, email, password_hash, role, github_id, github_login) VALUES (?, NULL, NULL, ?, ?, ?)',
+    [name, 'admin', githubId, login]
   );
 
   return { id: result.insertId, name, email: null, role: 'admin' };

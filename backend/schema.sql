@@ -8,6 +8,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NULL,
     google_sub VARCHAR(255) NULL UNIQUE,
     github_id BIGINT NULL UNIQUE,
+    github_login VARCHAR(39) NULL,
     role ENUM('admin', 'customer') NOT NULL DEFAULT 'customer',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

@@ -1,5 +1,6 @@
 import express from 'express';
 import { z } from 'zod';
+import pool from '../db.js';
 import { authenticateToken, requireAdmin } from '../middleware/auth.js';
 import { listOpenIssues, createIssue } from '../integrations/githubAdapter.js';
 
@@ -23,7 +24,10 @@ router.post('/', async (req, res) => {
     return res.status(400).json({ error: parsed.error.issues[0].message });
   }
 
-  const body = `${parsed.data.body}\n\n---\nSkapad från adminpanelen av admin-id ${req.user.id}.`.trim();
+  const [admins] = await pool.query('SELECT name, github_login FROM users WHERE id = ?', [req.user.id]);
+  const reporter = admins[0]?.github_login ?? admins[0]?.name ?? `admin ${req.user.id}`;
+
+  const body = `${parsed.data.body}\n\n---\nRapporterad från adminpanelen av GitHub-användaren ${reporter}.`.trim();
   const issue = await createIssue({ title: parsed.data.title, body });
   res.status(201).json(issue);
 });

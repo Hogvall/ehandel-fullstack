@@ -9,6 +9,7 @@ import adminRouter from './routes/admin.js';
 import searchRouter from './routes/search.js';
 import webhooksRouter from './routes/webhooks.js';
 import productImagesRouter from './routes/productImages.js';
+import adminIssuesRouter from './routes/adminIssues.js';
 import shippingRouter from './routes/shipping.js';
 import { ExternalServiceError } from './utils/fetchWithTimeout.js';
 
@@ -21,6 +22,7 @@ app.use(cookieParser());
 app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/admin/issues', adminIssuesRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/admin', productImagesRouter);
 app.use('/api/search', searchRouter);

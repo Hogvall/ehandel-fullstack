@@ -12,6 +12,7 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Privacy from './pages/Privacy.jsx';
 import MyOrders from './pages/MyOrders.jsx';
+import AdminIssues from './pages/AdminIssues.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
 function Nav() {
@@ -29,6 +30,7 @@ function Nav() {
           <>
             <Link to="/admin/produkter">Admin: Produkter</Link>
             <Link to="/admin/ordrar">Admin: Ordrar</Link>
+            <Link to="/admin/issues">Admin: Issues</Link>
           </>
         )}
         {user ? (
@@ -80,6 +82,7 @@ function App() {
               <Route path="/orderbekraftelse/:orderId" element={<OrderConfirmation />} />
               <Route path="/admin/produkter" element={<RequireAdmin><AdminProducts /></RequireAdmin>} />
               <Route path="/admin/ordrar" element={<RequireAdmin><AdminOrders /></RequireAdmin>} />
+              <Route path="/admin/issues" element={<RequireAdmin><AdminIssues /></RequireAdmin>} />
               <Route path="/logga-in" element={<Login />} />
               <Route path="/registrera" element={<Register />} />
               <Route path="/integritet" element={<Privacy />} />

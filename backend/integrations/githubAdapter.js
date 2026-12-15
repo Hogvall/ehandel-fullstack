@@ -76,3 +76,54 @@ export function isAllowedAdmin(login) {
 
   return allowed.includes(login.toLowerCase());
 }
+
+const issueSchema = z.object({
+  number: z.number().int(),
+  title: z.string(),
+  html_url: z.url(),
+  created_at: z.string(),
+  user: z.object({ login: z.string() }).nullable(),
+  pull_request: z.unknown().optional(),
+});
+
+function issuesUrl() {
+  return `${API_URL}/repos/${process.env.GITHUB_ISSUES_REPO}/issues`;
+}
+
+function toIssue(issue) {
+  return {
+    number: issue.number,
+    title: issue.title,
+    url: issue.html_url,
+    createdAt: issue.created_at,
+    author: issue.user?.login ?? 'okänd',
+  };
+}
+
+export async function listOpenIssues() {
+  const response = await fetchWithTimeout('GitHub', `${issuesUrl()}?state=open&per_page=50`, {
+    headers: apiHeaders(process.env.GITHUB_ISSUES_TOKEN),
+  });
+
+  const issues = z.array(issueSchema).safeParse(await response.json());
+  if (!issues.success) {
+    throw new ExternalServiceError('GitHub', 'GitHub skickade ett oväntat svar.', { status: 502 });
+  }
+
+  return issues.data.filter((issue) => !issue.pull_request).map(toIssue);
+}
+
+export async function createIssue({ title, body }) {
+  const response = await fetchWithTimeout('GitHub', issuesUrl(), {
+    method: 'POST',
+    headers: { ...apiHeaders(process.env.GITHUB_ISSUES_TOKEN), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, body }),
+  });
+
+  const issue = issueSchema.safeParse(await response.json());
+  if (!issue.success) {
+    throw new ExternalServiceError('GitHub', 'GitHub skickade ett oväntat svar.', { status: 502 });
+  }
+
+  return toIssue(issue.data);
+}

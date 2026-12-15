@@ -2,6 +2,7 @@ import express from 'express';
 import pool from '../db.js';
 import { parseWebhookEvent, InvalidWebhookError } from '../integrations/paymentAdapter.js';
 import { syncProductsToSearch } from '../services/searchSync.js';
+import { sendOrderConfirmation } from '../services/orderConfirmation.js';
 
 const router = express.Router();
 
@@ -19,7 +20,7 @@ async function markOrderPaid(orderId, sessionId) {
 
     if (result.affectedRows === 0) {
       await connection.rollback();
-      return [];
+      return null;
     }
 
     const [items] = await connection.query('SELECT product_id, quantity FROM order_items WHERE order_id = ?', [
@@ -68,9 +69,16 @@ router.post('/stripe', express.raw({ type: 'application/json' }), async (req, re
   if (event.type === 'paid') {
     const productIds = await markOrderPaid(event.orderId, event.sessionId);
 
-    if (productIds.length > 0) {
+    if (productIds) {
       console.log(`[Stripe webhook] Order ${event.orderId} är betald, lagret minskat`);
       await syncProductsToSearch(productIds);
+
+      try {
+        const emailId = await sendOrderConfirmation(event.orderId);
+        console.log(`[Resend] Orderbekräftelse för order ${event.orderId} skickad (${emailId})`);
+      } catch (error) {
+        console.error(`[Resend] Orderbekräftelse för order ${event.orderId} kunde inte skickas:`, error.message);
+      }
     } else {
       console.log(`[Stripe webhook] Order ${event.orderId} var redan hanterad, ingen ändring`);
     }

@@ -11,6 +11,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Privacy from './pages/Privacy.jsx';
+import MyOrders from './pages/MyOrders.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
 function Nav() {
@@ -32,6 +33,7 @@ function Nav() {
         )}
         {user ? (
           <>
+            <Link to="/mina-sidor">Mina sidor</Link>
             <span>{user.name}</span>
             <button className="btn btn-secondary btn-small" onClick={logout}>Logga ut</button>
           </>
@@ -60,6 +62,7 @@ function App() {
               <Route path="/logga-in" element={<Login />} />
               <Route path="/registrera" element={<Register />} />
               <Route path="/integritet" element={<Privacy />} />
+              <Route path="/mina-sidor" element={<MyOrders />} />
             </Routes>
           </div>
         </BrowserRouter>

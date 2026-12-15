@@ -148,6 +148,16 @@ router.get('/', authenticateToken, requireAdmin, async (req, res) => {
   res.json(rows);
 });
 
+router.get('/mine', authenticateToken, async (req, res) => {
+  const [rows] = await pool.query(
+    `SELECT id, status, payment_status, total, shipping_method, created_at
+     FROM orders WHERE user_id = ?
+     ORDER BY created_at DESC`,
+    [req.user.id]
+  );
+  res.json(rows);
+});
+
 router.get('/:id', authenticateToken, async (req, res) => {
   const [orders] = await pool.query(
     `SELECT id, user_id, status, payment_status, total, delivery_name, delivery_address,

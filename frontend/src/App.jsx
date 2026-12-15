@@ -10,6 +10,7 @@ import AdminOrders from './pages/AdminOrders.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
+import Privacy from './pages/Privacy.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
 function Nav() {
@@ -58,6 +59,7 @@ function App() {
               <Route path="/admin/ordrar" element={<AdminOrders />} />
               <Route path="/logga-in" element={<Login />} />
               <Route path="/registrera" element={<Register />} />
+              <Route path="/integritet" element={<Privacy />} />
             </Routes>
           </div>
         </BrowserRouter>

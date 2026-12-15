@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { API_URL } from '../config.js';
 
 const POSTAL_CODE_PATTERN = /^\d{3} ?\d{2}$/;
 
@@ -18,7 +17,7 @@ function formatDelivery(estimate) {
 
 function Checkout() {
   const { cartItems } = useCart();
-  const { user, token } = useAuth();
+  const { user } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [quote, setQuote] = useState(null);
@@ -43,7 +42,7 @@ function Checkout() {
 
     const controller = new AbortController();
 
-    fetch(`${API_URL}/api/shipping/quote`, {
+    fetch('/api/shipping/quote', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
@@ -83,12 +82,9 @@ function Checkout() {
     setError(null);
 
     try {
-      const response = await fetch(`${API_URL}/api/orders`, {
+      const response = await fetch('/api/orders', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity })),
           delivery,

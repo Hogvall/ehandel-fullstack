@@ -1,22 +1,17 @@
 import { useState, useEffect } from 'react';
-import { API_URL } from '../config.js';
-import { useAuth } from '../context/AuthContext.jsx';
 
 const STATUSES = ['Beställd', 'Behandlas', 'Levererad', 'Återbetald'];
 
 function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState(null);
-  const { token } = useAuth();
 
   useEffect(() => {
     loadOrders();
   }, []);
 
-function loadOrders() {
-    fetch(`${API_URL}/api/orders`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+  function loadOrders() {
+    fetch('/api/orders')
       .then((res) => {
         if (!res.ok) {
           return res.json().then((data) => { throw new Error(data.error || 'Ett fel uppstod'); });
@@ -29,9 +24,9 @@ function loadOrders() {
 
   async function handleStatusChange(orderId, newStatus) {
     try {
-  const response = await fetch(`${API_URL}/api/orders/${orderId}`, {
+      const response = await fetch(`/api/orders/${orderId}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
       if (!response.ok) {

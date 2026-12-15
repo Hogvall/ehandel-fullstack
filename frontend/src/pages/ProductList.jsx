@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext.jsx';
-import { API_URL } from '../config.js';
 
 const PAGE_SIZE = 12;
 
@@ -19,7 +18,7 @@ function ProductList() {
   const { addToCart } = useCart();
 
   useEffect(() => {
-    fetch(`${API_URL}/api/search/categories`)
+    fetch('/api/search/categories')
       .then((response) => (response.ok ? response.json() : []))
       .then(setCategories)
       .catch(() => setCategories([]));
@@ -40,7 +39,7 @@ function ProductList() {
     setLoading(true);
     setError(null);
 
-    fetch(`${API_URL}/api/search?${params}`, { signal: controller.signal })
+    fetch(`/api/search?${params}`, { signal: controller.signal })
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) {

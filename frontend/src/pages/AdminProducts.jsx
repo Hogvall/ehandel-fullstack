@@ -1,6 +1,4 @@
 import { useState, useEffect } from 'react';
-import { API_URL } from '../config.js';
-import { useAuth } from '../context/AuthContext.jsx';
 
 const EMPTY_FORM = { sku: '', name: '', description: '', price: '', stock: '' };
 const SEARCH_WARNING = 'Produkten sparades, men sökindexet kunde inte uppdateras. Klicka på "Bygg om sökindex" senare.';
@@ -15,14 +13,13 @@ function AdminProducts() {
   const [importReport, setImportReport] = useState(null);
   const [reindexing, setReindexing] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
-  const { token } = useAuth();
 
   useEffect(() => {
     loadProducts();
   }, []);
 
   function loadProducts() {
-    fetch(`${API_URL}/api/products`)
+    fetch('/api/products')
       .then((res) => res.json())
       .then(setProducts)
       .catch((err) => setError(err.message));
@@ -39,9 +36,8 @@ function AdminProducts() {
     setImporting(format);
 
     try {
-      const response = await fetch(`${API_URL}/api/admin/products/import/${format}`, {
+      const response = await fetch(`/api/admin/products/import/${format}`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
       });
 
       const data = await response.json();
@@ -67,9 +63,8 @@ function AdminProducts() {
     setReindexing(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/admin/search/reindex`, {
+      const response = await fetch('/api/admin/search/reindex', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
       });
 
       const data = await response.json();
@@ -99,9 +94,8 @@ function AdminProducts() {
     formData.append('image', file);
 
     try {
-      const response = await fetch(`${API_URL}/api/admin/products/${productId}/image`, {
+      const response = await fetch(`/api/admin/products/${productId}/image`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
 
@@ -133,13 +127,13 @@ function AdminProducts() {
     e.preventDefault();
     clearMessages();
 
-    const url = editingId ? `${API_URL}/api/products/${editingId}` : `${API_URL}/api/products`;
+    const url = editingId ? `/api/products/${editingId}` : '/api/products';
     const method = editingId ? 'PUT' : 'POST';
 
     try {
       const response = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
           price: Number(form.price),
@@ -187,9 +181,8 @@ function AdminProducts() {
     clearMessages();
 
     try {
-      const response = await fetch(`${API_URL}/api/products/${id}`, {
+      const response = await fetch(`/api/products/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
       });
 
       const data = await response.json();

@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { API_URL } from '../config.js';
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_ATTEMPTS = 10;
@@ -16,13 +15,13 @@ function OrderConfirmation() {
   const { orderId } = useParams();
   const [searchParams] = useSearchParams();
   const cancelledByCustomer = searchParams.get('avbruten') === '1';
-  const { token, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(null);
   const [polling, setPolling] = useState(false);
 
   useEffect(() => {
-    if (authLoading || !token) return;
+    if (authLoading || !user) return;
 
     let active = true;
     let attempts = 0;
@@ -30,9 +29,7 @@ function OrderConfirmation() {
 
     async function loadOrder() {
       try {
-        const response = await fetch(`${API_URL}/api/orders/${orderId}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await fetch(`/api/orders/${orderId}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -64,9 +61,9 @@ function OrderConfirmation() {
       active = false;
       clearTimeout(timerId);
     };
-  }, [orderId, token, authLoading, cancelledByCustomer]);
+  }, [orderId, user, authLoading, cancelledByCustomer]);
 
-  if (!authLoading && !token) {
+  if (!authLoading && !user) {
     return (
       <div className="confirmation">
         <h1>Logga in</h1>

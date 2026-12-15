@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
-import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import pool from './db.js';
 import productsRouter from './routes/products.js';
 import ordersRouter from './routes/orders.js';
@@ -15,9 +15,9 @@ import { ExternalServiceError } from './utils/fetchWithTimeout.js';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
 app.use('/api/webhooks', webhooksRouter);
 app.use(express.json());
+app.use(cookieParser());
 app.use('/api/products', productsRouter);
 app.use('/api/orders', ordersRouter);
 app.use('/api/auth', authRouter);

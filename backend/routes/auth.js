@@ -1,7 +1,8 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
-import jwt from 'jsonwebtoken';
 import pool from '../db.js';
+import { authenticateToken } from '../middleware/auth.js';
+import { startSession, endSession } from '../utils/session.js';
 
 const router = express.Router();
 
@@ -30,22 +31,14 @@ router.post('/register', async (req, res) => {
       [name, email, passwordHash, 'customer']
     );
 
-    const token = jwt.sign(
-      { id: result.insertId, name, email, role: 'customer' },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    res.status(201).json({
-      token,
-      user: { id: result.insertId, name, email, role: 'customer' },
-    });
+    const user = { id: result.insertId, name, email, role: 'customer' };
+    startSession(res, user);
+    res.status(201).json({ user });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Kunde inte registrera användaren' });
   }
 });
-
 
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
@@ -61,27 +54,36 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Fel e-post eller lösenord' });
     }
 
-    const user = rows[0];
-    const passwordMatches = await bcrypt.compare(password, user.password_hash);
+    const found = rows[0];
+    const passwordMatches = await bcrypt.compare(password, found.password_hash);
 
     if (!passwordMatches) {
       return res.status(401).json({ error: 'Fel e-post eller lösenord' });
     }
 
-    const token = jwt.sign(
-      { id: user.id, name: user.name, email: user.email, role: user.role },
-      process.env.JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
-    res.json({
-      token,
-      user: { id: user.id, name: user.name, email: user.email, role: user.role },
-    });
+    const user = { id: found.id, name: found.name, email: found.email, role: found.role };
+    startSession(res, user);
+    res.json({ user });
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Kunde inte logga in' });
   }
+});
+
+router.get('/me', authenticateToken, async (req, res) => {
+  const [rows] = await pool.query('SELECT id, name, email, role FROM users WHERE id = ?', [req.user.id]);
+
+  if (rows.length === 0) {
+    endSession(res);
+    return res.status(401).json({ error: 'Kontot finns inte längre' });
+  }
+
+  res.json({ user: rows[0] });
+});
+
+router.post('/logout', (req, res) => {
+  endSession(res);
+  res.json({ message: 'Du är utloggad' });
 });
 
 export default router;

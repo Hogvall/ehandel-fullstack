@@ -9,10 +9,6 @@ function AdminIssues() {
   const [notice, setNotice] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    loadIssues();
-  }, []);
-
   function loadIssues() {
     fetch('/api/admin/issues')
       .then(async (response) => {
@@ -23,6 +19,10 @@ function AdminIssues() {
       .then(setIssues)
       .catch((err) => setError(err.message));
   }
+
+  useEffect(() => {
+    loadIssues();
+  }, []);
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -49,7 +49,7 @@ function AdminIssues() {
 
       setNotice(`Issue #${data.number} skapades.`);
       setForm(EMPTY_FORM);
-      loadIssues();
+      setIssues((current) => [data, ...(current ?? [])]);
     } catch (err) {
       setError(err.message);
     } finally {

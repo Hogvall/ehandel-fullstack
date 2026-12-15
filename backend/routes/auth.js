@@ -5,11 +5,14 @@ import { authenticateToken } from '../middleware/auth.js';
 import { startSession, endSession } from '../utils/session.js';
 import { createOAuthFlow, flowCookieOptions } from '../utils/oauth.js';
 import { buildGoogleAuthUrl, exchangeGoogleCode } from '../integrations/googleAdapter.js';
+import { buildGitHubAuthUrl, exchangeGitHubCode, isAllowedAdmin } from '../integrations/githubAdapter.js';
 
 const router = express.Router();
 
 const GOOGLE_FLOW_COOKIE = 'google_oauth';
 const GOOGLE_FLOW_PATH = '/api/auth/google';
+const GITHUB_FLOW_COOKIE = 'github_oauth';
+const GITHUB_FLOW_PATH = '/api/auth/github';
 
 router.post('/register', async (req, res) => {
   const { name, email, password } = req.body;
@@ -139,6 +142,60 @@ async function findOrCreateGoogleUser({ googleSub, email, name }) {
   );
 
   return { id: result.insertId, name, email, role: 'customer' };
+}
+
+router.get('/github', (req, res) => {
+  const { state, verifier, challenge } = createOAuthFlow();
+
+  res.cookie(GITHUB_FLOW_COOKIE, { state, verifier }, flowCookieOptions(GITHUB_FLOW_PATH));
+  res.redirect(buildGitHubAuthUrl(state, challenge));
+});
+
+router.get('/github/callback', async (req, res) => {
+  const flow = req.cookies[GITHUB_FLOW_COOKIE];
+  const { code, state, error } = req.query;
+
+  res.clearCookie(GITHUB_FLOW_COOKIE, flowCookieOptions(GITHUB_FLOW_PATH));
+
+  if (error) {
+    return res.redirect('/logga-in?fel=avbruten');
+  }
+
+  if (!flow || !code || typeof state !== 'string' || state !== flow.state) {
+    return res.redirect('/logga-in?fel=ogiltig');
+  }
+
+  try {
+    const profile = await exchangeGitHubCode(code, flow.verifier);
+
+    if (!isAllowedAdmin(profile.login)) {
+      console.warn(`[GitHub] Nekad admininloggning för ${profile.login}`);
+      return res.redirect('/logga-in?fel=inte-admin');
+    }
+
+    const user = await upsertGitHubAdmin(profile);
+    startSession(res, user);
+    res.redirect('/admin/ordrar');
+  } catch (err) {
+    console.error('[GitHub]', err.message);
+    res.redirect('/logga-in?fel=github');
+  }
+});
+
+async function upsertGitHubAdmin({ githubId, name }) {
+  const [rows] = await pool.query('SELECT id, name, email FROM users WHERE github_id = ?', [githubId]);
+
+  if (rows.length > 0) {
+    await pool.query("UPDATE users SET role = 'admin' WHERE id = ?", [rows[0].id]);
+    return { ...rows[0], role: 'admin' };
+  }
+
+  const [result] = await pool.query(
+    'INSERT INTO users (name, email, password_hash, role, github_id) VALUES (?, NULL, NULL, ?, ?)',
+    [name, 'admin', githubId]
+  );
+
+  return { id: result.insertId, name, email: null, role: 'admin' };
 }
 
 router.get('/me', authenticateToken, async (req, res) => {

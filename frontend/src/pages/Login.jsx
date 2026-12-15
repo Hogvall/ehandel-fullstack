@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const GOOGLE_ERRORS = {
+const LOGIN_ERRORS = {
   avbruten: 'Inloggningen med Google avbröts.',
   ogiltig: 'Inloggningen kunde inte verifieras. Försök igen.',
   'epost-finns': 'Det finns redan ett konto med den här e-postadressen. Logga in med e-post och lösenord.',
   google: 'Google svarade inte som väntat. Försök igen om en stund.',
+  github: 'GitHub svarade inte som väntat. Försök igen om en stund.',
+  'inte-admin': 'Ditt GitHub-konto har inte adminbehörighet.',
 };
 
 function Login() {
@@ -18,7 +20,7 @@ function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const googleError = GOOGLE_ERRORS[searchParams.get('fel')];
+  const loginError = LOGIN_ERRORS[searchParams.get('fel')];
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -38,7 +40,7 @@ function Login() {
     <div>
       <h1>Logga in</h1>
 
-      {googleError && <p className="error-text">{googleError}</p>}
+      {loginError && <p className="error-text">{loginError}</p>}
       {error && <p className="error-text">Fel: {error}</p>}
 
       <div className="form-card">
@@ -61,6 +63,10 @@ function Login() {
       </form>
 
       <p>Inget konto? <Link to="/registrera">Registrera dig</Link></p>
+
+      <p className="search-meta">
+        Administratör? <a href="/api/auth/github">Logga in med GitHub</a>
+      </p>
     </div>
   );
 }

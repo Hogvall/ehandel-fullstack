@@ -38,7 +38,7 @@ function MyOrders() {
   return (
     <div>
       <h1>Mina sidor</h1>
-      <p>Inloggad som {user.name} ({user.email})</p>
+      <p>Inloggad som {user.name}{user.email && ` (${user.email})`}</p>
 
       <h2>Mina ordrar</h2>
       {error && <p className="error-text">{error}</p>}

@@ -45,6 +45,27 @@ function Nav() {
   );
 }
 
+function RequireAdmin({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <p>Laddar...</p>;
+  }
+
+  if (user?.role !== 'admin') {
+    return (
+      <div>
+        <h1>Endast för administratörer</h1>
+        <p className="empty-state">
+          Den här sidan kräver att du är inloggad som administratör. <Link to="/logga-in">Logga in</Link>
+        </p>
+      </div>
+    );
+  }
+
+  return children;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -57,8 +78,8 @@ function App() {
               <Route path="/varukorg" element={<Cart />} />
               <Route path="/kassa" element={<Checkout />} />
               <Route path="/orderbekraftelse/:orderId" element={<OrderConfirmation />} />
-              <Route path="/admin/produkter" element={<AdminProducts />} />
-              <Route path="/admin/ordrar" element={<AdminOrders />} />
+              <Route path="/admin/produkter" element={<RequireAdmin><AdminProducts /></RequireAdmin>} />
+              <Route path="/admin/ordrar" element={<RequireAdmin><AdminOrders /></RequireAdmin>} />
               <Route path="/logga-in" element={<Login />} />
               <Route path="/registrera" element={<Register />} />
               <Route path="/integritet" element={<Privacy />} />

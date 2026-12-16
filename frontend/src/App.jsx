@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, NavLink } from 'react-router-dom';
 import { CartProvider, useCart } from './context/CartContext.jsx';
 import ProductList from './pages/ProductList.jsx';
 import Cart from './pages/Cart.jsx';
@@ -15,35 +15,72 @@ import MyOrders from './pages/MyOrders.jsx';
 import AdminIssues from './pages/AdminIssues.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
-function Nav() {
+function SiteHeader() {
   const { cartItems } = useCart();
   const { user, logout } = useAuth();
   const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <nav className="nav">
-      <Link to="/" className="nav-brand">E-handel</Link>
-      <div className="nav-links">
-        <Link to="/">Produkter</Link>
-        <Link to="/varukorg">Varukorg <span className="nav-cart-count">{itemCount}</span></Link>
-        {user?.role === 'admin' && (
-          <>
-            <Link to="/admin/produkter">Admin: Produkter</Link>
-            <Link to="/admin/ordrar">Admin: Ordrar</Link>
-            <Link to="/admin/issues">Admin: Issues</Link>
-          </>
-        )}
-        {user ? (
-          <>
+    <header className="site-header">
+      <div className="top-bar">Skolprojekt – inga riktiga köp · Leverans med PostNord</div>
+      <nav className="nav" aria-label="Huvudmeny">
+        <Link to="/" className="nav-brand">E-handel</Link>
+        <div className="nav-links">
+          <NavLink to="/" end>Produkter</NavLink>
+        </div>
+        <div className="nav-links">
+          {user ? (
+            <>
+              <NavLink to="/mina-sidor">Mina sidor</NavLink>
+              <span className="nav-user">{user.name}</span>
+              <button className="btn btn-secondary btn-small" onClick={logout}>Logga ut</button>
+            </>
+          ) : (
+            <NavLink to="/logga-in">Logga in</NavLink>
+          )}
+          <NavLink to="/varukorg" aria-label={`Varukorg, ${itemCount} varor`}>
+            Varukorg <span className="nav-cart-count">{itemCount}</span>
+          </NavLink>
+        </div>
+      </nav>
+      {user?.role === 'admin' && (
+        <div className="admin-bar">
+          <nav className="nav-links" aria-label="Adminmeny">
+            <NavLink to="/admin/produkter">Admin: Produkter</NavLink>
+            <NavLink to="/admin/ordrar">Admin: Ordrar</NavLink>
+            <NavLink to="/admin/issues">Admin: Issues</NavLink>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="footer-inner">
+        <span className="footer-brand">E-handel</span>
+        <div className="footer-columns">
+          <div className="footer-column">
+            <span className="footer-heading">Handla</span>
+            <Link to="/">Produkter</Link>
+            <Link to="/varukorg">Varukorg</Link>
+          </div>
+          <div className="footer-column">
+            <span className="footer-heading">Konto</span>
+            <Link to="/logga-in">Logga in</Link>
+            <Link to="/registrera">Skapa konto</Link>
             <Link to="/mina-sidor">Mina sidor</Link>
-            <span>{user.name}</span>
-            <button className="btn btn-secondary btn-small" onClick={logout}>Logga ut</button>
-          </>
-        ) : (
-          <Link to="/logga-in">Logga in</Link>
-        )}
+          </div>
+          <div className="footer-column">
+            <span className="footer-heading">Om sidan</span>
+            <Link to="/integritet">Integritet</Link>
+          </div>
+        </div>
       </div>
-    </nav>
+      <div className="footer-bottom">Skolprojekt av Marcus Högvall · Betalning via Stripe · Leverans med PostNord</div>
+    </footer>
   );
 }
 
@@ -73,8 +110,8 @@ function App() {
     <AuthProvider>
       <CartProvider>
         <BrowserRouter>
-          <Nav />
-          <div className="app-shell">
+          <SiteHeader />
+          <main className="app-shell">
             <Routes>
               <Route path="/" element={<ProductList />} />
               <Route path="/varukorg" element={<Cart />} />
@@ -88,7 +125,8 @@ function App() {
               <Route path="/integritet" element={<Privacy />} />
               <Route path="/mina-sidor" element={<MyOrders />} />
             </Routes>
-          </div>
+          </main>
+          <SiteFooter />
         </BrowserRouter>
       </CartProvider>
     </AuthProvider>

@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext.jsx';
+import HomeHero from '../components/HomeHero.jsx';
 
 const PAGE_SIZE = 12;
+
+const CATEGORY_TILES = [
+  { name: 'T-shirts', image: '/media/kategori-tshirts.jpg', alt: 'Vit t-shirt på galge' },
+  { name: 'Hoodies', image: '/media/kategori-hoodies.jpg', alt: 'Hög med vikta tröjor' },
+  { name: 'Byxor', image: '/media/kategori-byxor.jpg', alt: 'Byxor med uppvikta ben och vita sneakers' },
+];
+
+const priceFormat = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK' });
 
 function ProductList() {
   const [searchText, setSearchText] = useState('');
@@ -72,6 +81,12 @@ function ProductList() {
     setPage(1);
   }
 
+  function handleTileClick(name) {
+    setCategory(name);
+    setPage(1);
+    document.getElementById('produkter').scrollIntoView({ behavior: 'smooth' });
+  }
+
   function handleSortChange(e) {
     setSort(e.target.value);
     setPage(1);
@@ -84,85 +99,98 @@ function ProductList() {
 
   return (
     <div>
-      <h1>Våra produkter</h1>
+      <HomeHero />
 
-      <form className="search-bar" onSubmit={handleSearch}>
-        <input
-          type="search"
-          placeholder="Sök produkter..."
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          maxLength={100}
-        />
-        <button type="submit" className="btn">Sök</button>
+      <section className="category-tiles" aria-label="Kategorier">
+        {CATEGORY_TILES.map((tile) => (
+          <button type="button" className="category-tile" key={tile.name} onClick={() => handleTileClick(tile.name)}>
+            <img src={tile.image} alt={tile.alt} loading="lazy" />
+            <span>{tile.name}</span>
+          </button>
+        ))}
+      </section>
 
-        <select value={category} onChange={handleCategoryChange}>
-          <option value="">Alla kategorier</option>
-          {categories.map((name) => (
-            <option key={name} value={name}>{name}</option>
-          ))}
-        </select>
+      <section id="produkter">
+        <h2>Alla produkter</h2>
 
-        <select value={sort} onChange={handleSortChange}>
-          <option value="relevance">Relevans</option>
-          <option value="price_asc">Pris: lägst först</option>
-          <option value="price_desc">Pris: högst först</option>
-        </select>
+        <form className="search-bar" onSubmit={handleSearch}>
+          <input
+            type="search"
+            placeholder="Sök produkter..."
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            maxLength={100}
+          />
+          <button type="submit" className="btn">Sök</button>
 
-        <label>
-          <input type="checkbox" checked={inStock} onChange={handleInStockChange} /> Endast i lager
-        </label>
-      </form>
+          <select value={category} onChange={handleCategoryChange}>
+            <option value="">Alla kategorier</option>
+            {categories.map((name) => (
+              <option key={name} value={name}>{name}</option>
+            ))}
+          </select>
 
-      {error && <p className="error-text">{error}</p>}
-      {loading && <p>Laddar produkter...</p>}
+          <select value={sort} onChange={handleSortChange}>
+            <option value="relevance">Relevans</option>
+            <option value="price_asc">Pris: lägst först</option>
+            <option value="price_desc">Pris: högst först</option>
+          </select>
 
-      {!loading && !error && meta && (
-        <>
-          <p className="search-meta">
-            {meta.total} {meta.total === 1 ? 'träff' : 'träffar'}
-          </p>
+          <label>
+            <input type="checkbox" checked={inStock} onChange={handleInStockChange} /> Endast i lager
+          </label>
+        </form>
 
-          {products.length === 0 ? (
-            <p className="empty-state">Inga produkter hittades.</p>
-          ) : (
-            <div className="product-grid">
-              {products.map((product) => (
-                <div className="product-card" key={product.id}>
-                  <img
-                    src={product.image_url || 'https://picsum.photos/seed/' + product.id + '/400/300'}
-                    alt={product.name}
-                  />
-                  <div className="product-card-body">
-                    <span className="product-name">{product.name}</span>
-                    <span className="product-desc">{product.category}</span>
-                    <span className="product-price">{product.price} kr</span>
-                    <button className="btn" onClick={() => addToCart(product)} disabled={product.stock === 0}>
-                      {product.stock === 0 ? 'Slut i lager' : 'Lägg i varukorg'}
-                    </button>
+        {error && <p className="error-text">{error}</p>}
+        {loading && <p>Laddar produkter...</p>}
+
+        {!loading && !error && meta && (
+          <>
+            <p className="search-meta">
+              {meta.total} {meta.total === 1 ? 'träff' : 'träffar'}
+            </p>
+
+            {products.length === 0 ? (
+              <p className="empty-state">Inga produkter hittades.</p>
+            ) : (
+              <div className="product-grid">
+                {products.map((product) => (
+                  <div className="product-card" key={product.id}>
+                    <img
+                      src={product.image_url || 'https://picsum.photos/seed/' + product.id + '/400/300'}
+                      alt={product.name}
+                    />
+                    <div className="product-card-body">
+                      <span className="product-name">{product.name}</span>
+                      <span className="product-desc">{product.category}</span>
+                      <span className="product-price">{priceFormat.format(Number(product.price))}</span>
+                      <button className="btn" onClick={() => addToCart(product)} disabled={product.stock === 0}>
+                        {product.stock === 0 ? 'Slut i lager' : 'Lägg i varukorg'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
 
-          {meta.totalPages > 1 && (
-            <div className="pagination">
-              <button className="btn btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                Föregående
-              </button>
-              <span>Sida {meta.page} av {meta.totalPages}</span>
-              <button
-                className="btn btn-secondary"
-                disabled={page >= meta.totalPages}
-                onClick={() => setPage(page + 1)}
-              >
-                Nästa
-              </button>
-            </div>
-          )}
-        </>
-      )}
+            {meta.totalPages > 1 && (
+              <div className="pagination">
+                <button className="btn btn-secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                  Föregående
+                </button>
+                <span>Sida {meta.page} av {meta.totalPages}</span>
+                <button
+                  className="btn btn-secondary"
+                  disabled={page >= meta.totalPages}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Nästa
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
     </div>
   );
 }

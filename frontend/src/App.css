@@ -18,6 +18,7 @@
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
@@ -214,6 +215,120 @@ a:hover {
   color: #BDBDBD;
 }
 
+/* Hero */
+.hero {
+  position: relative;
+  min-height: 560px;
+  margin: -3rem calc(50% - 50vw) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #1A1A1A;
+  color: #FFFFFF;
+  text-align: center;
+}
+
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
+}
+
+.hero-content {
+  position: relative;
+  max-width: 760px;
+  padding: 4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #FFFFFF;
+  font-size: clamp(3rem, 9vw, 5rem);
+  letter-spacing: 0.14em;
+}
+
+.hero p {
+  margin: 0;
+  color: #E2E2E2;
+  font-size: 1.05rem;
+}
+
+.hero-toggle {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #FFFFFF;
+  background: rgba(0, 0, 0, 0.35);
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
+/* Category tiles */
+.category-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 4rem 0 5rem;
+}
+
+.category-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.category-tile img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--bg-soft);
+  transition: opacity 0.3s ease;
+}
+
+.category-tile:hover img {
+  opacity: 0.85;
+}
+
+.category-tile span {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: var(--caps-spacing);
+}
+
+#produkter {
+  scroll-margin-top: 1.5rem;
+}
+
+#produkter h2 {
+  margin-top: 0;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -267,6 +382,18 @@ a:hover {
 .btn-danger:hover:not(:disabled) {
   background: var(--danger);
   border-color: var(--danger);
+  color: #FFFFFF;
+}
+
+.btn-light {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: var(--ink);
+}
+
+.btn-light:hover:not(:disabled) {
+  background: transparent;
+  border-color: #FFFFFF;
   color: #FFFFFF;
 }
 
@@ -566,4 +693,14 @@ a:hover {
   .footer-bottom { padding: 0 1.25rem 2rem; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 0.75rem; }
   .product-card .btn { align-self: stretch; padding: 0 0.5rem; letter-spacing: 0.1em; }
+  .hero { min-height: 480px; margin-top: -2rem; }
+  .category-tiles { gap: 0.5rem; margin: 2.5rem 0 3.5rem; }
+  .category-tile span { font-size: 0.65rem; letter-spacing: 0.1em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-tile img,
+  .product-card img {
+    transition: none;
+  }
 }

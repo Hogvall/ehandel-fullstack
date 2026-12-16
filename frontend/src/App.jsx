@@ -13,10 +13,11 @@ import Register from './pages/Register.jsx';
 import Privacy from './pages/Privacy.jsx';
 import MyOrders from './pages/MyOrders.jsx';
 import AdminIssues from './pages/AdminIssues.jsx';
+import CartToast from './components/CartToast.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
 function SiteHeader() {
-  const { cartItems } = useCart();
+  const { cartItems, lastAdded } = useCart();
   const { user, logout } = useAuth();
   const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -39,7 +40,10 @@ function SiteHeader() {
             <NavLink to="/logga-in">Logga in</NavLink>
           )}
           <NavLink to="/varukorg" aria-label={`Varukorg, ${itemCount} varor`}>
-            Varukorg <span className="nav-cart-count">{itemCount}</span>
+            Varukorg{' '}
+            <span key={lastAdded?.addedAt ?? 'start'} className={lastAdded ? 'nav-cart-count bump' : 'nav-cart-count'}>
+              {itemCount}
+            </span>
           </NavLink>
         </div>
       </nav>
@@ -111,6 +115,7 @@ function App() {
       <CartProvider>
         <BrowserRouter>
           <SiteHeader />
+          <CartToast />
           <main className="app-shell">
             <Routes>
               <Route path="/" element={<ProductList />} />

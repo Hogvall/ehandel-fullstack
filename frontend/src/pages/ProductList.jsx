@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useCart } from '../context/CartContext.jsx';
 import HomeHero from '../components/HomeHero.jsx';
+import { formatPrice } from '../utils/format.js';
 
 const PAGE_SIZE = 12;
 
@@ -10,7 +11,7 @@ const CATEGORY_TILES = [
   { name: 'Byxor', image: '/media/kategori-byxor.jpg', alt: 'Byxor med uppvikta ben och vita sneakers' },
 ];
 
-const priceFormat = new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK' });
+const ADDED_FEEDBACK_MS = 1600;
 
 function ProductList() {
   const [searchText, setSearchText] = useState('');
@@ -24,7 +25,13 @@ function ProductList() {
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [justAddedId, setJustAddedId] = useState(null);
+  const addedTimerRef = useRef(null);
   const { addToCart } = useCart();
+
+  useEffect(() => {
+    return () => clearTimeout(addedTimerRef.current);
+  }, []);
 
   useEffect(() => {
     fetch('/api/search/categories')
@@ -79,6 +86,13 @@ function ProductList() {
   function handleCategoryChange(e) {
     setCategory(e.target.value);
     setPage(1);
+  }
+
+  function handleAddToCart(product) {
+    addToCart(product);
+    setJustAddedId(product.id);
+    clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = setTimeout(() => setJustAddedId(null), ADDED_FEEDBACK_MS);
   }
 
   function handleTileClick(name) {
@@ -163,9 +177,18 @@ function ProductList() {
                     <div className="product-card-body">
                       <span className="product-name">{product.name}</span>
                       <span className="product-desc">{product.category}</span>
-                      <span className="product-price">{priceFormat.format(Number(product.price))}</span>
-                      <button className="btn" onClick={() => addToCart(product)} disabled={product.stock === 0}>
-                        {product.stock === 0 ? 'Slut i lager' : 'Lägg i varukorg'}
+                      <span className="product-price">{formatPrice(product.price)}</span>
+                      <button className="btn" onClick={() => handleAddToCart(product)} disabled={product.stock === 0}>
+                        {product.stock === 0 && 'Slut i lager'}
+                        {product.stock > 0 && justAddedId === product.id && (
+                          <>
+                            <svg className="check-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M4 12.5l5 5L20 6.5" />
+                            </svg>
+                            Tillagd
+                          </>
+                        )}
+                        {product.stock > 0 && justAddedId !== product.id && 'Lägg i varukorg'}
                       </button>
                     </div>
                   </div>

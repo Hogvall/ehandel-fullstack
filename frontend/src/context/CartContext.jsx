@@ -1,9 +1,10 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 
 const CartContext = createContext();
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
+  const [lastAdded, setLastAdded] = useState(null);
 
   function addToCart(product) {
     setCartItems((prevItems) => {
@@ -19,7 +20,12 @@ export function CartProvider({ children }) {
 
       return [...prevItems, { ...product, quantity: 1 }];
     });
+    setLastAdded({ product, addedAt: Date.now() });
   }
+
+  const dismissLastAdded = useCallback(() => {
+    setLastAdded(null);
+  }, []);
 
   function removeFromCart(productId) {
     setCartItems((prevItems) => prevItems.filter((item) => item.id !== productId));
@@ -39,7 +45,9 @@ export function CartProvider({ children }) {
   }
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart }}>
+    <CartContext.Provider
+      value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, lastAdded, dismissLastAdded }}
+    >
       {children}
     </CartContext.Provider>
   );
